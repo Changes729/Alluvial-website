@@ -1,46 +1,39 @@
-# Getting Started with Create React App
+# Alluvial-website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Alluvial 笔记项目的站点前端：Markdown 笔记的展示站点（只读渲染，使用 [`marked`](https://marked.js.org/) 将 Markdown 解析为 HTML，配合 `github-markdown-css` 做 GitHub 风格排版）。
 
-## Available Scripts
+## 功能
 
-In the project directory, you can run:
+- **首页（AlluvialHomepage）**：左侧 DivPic 头图 + Intro 简介 + Articles 文章列表，右侧纵向 Gallery 长栏（当前为 UI 框架，内容待填充）。
+- **目录树浏览**：左侧文件树（react-complex-tree）逐层加载目录与 Markdown 文件，点击即在右侧渲染。
+- **潮汐日记（Tidal）**：按 `/日志/<年份>/<日期>/README.md` 组织的日记视图，打开时自动为今天创建条目。
 
-### `yarn start`
+## 运行形态
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Web 站点：请求 `/markdowns/...`，文件返回 `text/markdown`，目录返回 `text/directory`（文件名列表）。
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+路由一览（`src/app.tsx`）：
 
-### `yarn test`
+- `/` → AlluvialHomepage，站点首页
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 技术栈
 
-### `yarn build`
+- React 19 + TypeScript
+- marked（Markdown → HTML 渲染）+ github-markdown-css（排版样式）
+- react-router 7（路由）、react-complex-tree（目录树）
+- esbuild 构建，SCSS / CSS Modules 样式
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 开发
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```sh
+pnpm install
+pnpm build
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`pnpm build` 实际执行 `node script/esbuild.mjs`：清理并输出到 `dist/`（入口 `src/app.tsx`，静态文件来自 `public/`，`public/html/index.html` 会同时复制为 `dist/index.html` 作为 SPA 根入口），随后启动 esbuild serve + watch 开发服务器，监听端口打印在终端（反代会把未知路径回落到 `index.html`）。
 
-### `yarn eject`
+Web 模式需要后端提供 `/markdowns` 的读接口（目录列表 / Markdown 文件）。
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## 相关仓库
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- [`alluvial-editor`](../alluvial-editor)：姊妹项目的编辑器内核（Milkdown/ProseMirror）与桌面壳（Go + webview）

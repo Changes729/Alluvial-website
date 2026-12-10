@@ -2,7 +2,6 @@ import * as esbuild from "esbuild";
 import fs from "node:fs";
 import http from "node:http";
 import { sassPlugin, postcssModules } from "esbuild-sass-plugin";
-import autoprefixer from "autoprefixer";
 
 let PORT = 3000;
 const APP_DIR = "src/";
@@ -11,6 +10,8 @@ const OUT_DIR = "dist/";
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.cpSync(HTML_DIR, OUT_DIR, { recursive: true });
+/** SPA 入口提升到根路径，保证 / 与前端路由可直接访问 */
+fs.cpSync(`${HTML_DIR}/html/index.html`, `${OUT_DIR}/index.html`);
 
 var app_list = [];
 fs.readdirSync(APP_DIR).forEach((file) => {
@@ -43,7 +44,6 @@ let ctx = await esbuild.context({
       filter: /\.module\.scss$/,
       transform: postcssModules({
         generateScopedName: "[local]",
-        // plugins: [autoprefixer],
       }),
     }),
     sassPlugin({

@@ -6,6 +6,125 @@ $lr-min-width: calc(
     $alluvial-icon-padding * 2
 );
 
+/* ---------- AlluvialHomepage 首页框架 ---------- */
+
+.homepage {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 48px;
+
+  width: 100%;
+  max-width: 1200px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 48px 40px;
+  min-height: 100vh;
+}
+
+.homepage-main {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+
+.homepage-hero {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 40px;
+
+  > :first-child {
+    flex: 0 0 220px;
+    width: 220px;
+  }
+}
+
+.homepage-intro {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 12px;
+}
+
+.intro-line {
+  height: 14px;
+  border-radius: 7px;
+  background: #e2e5ea;
+}
+
+.homepage-articles {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.articles-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.article-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.article-item {
+  height: 12px;
+  border-radius: 6px;
+  background: #e2e5ea;
+
+  &:nth-child(1) {
+    width: 58%;
+  }
+  &:nth-child(2),
+  &:nth-child(3) {
+    width: 96%;
+  }
+  &:nth-child(4) {
+    width: 92%;
+  }
+  &:nth-child(5) {
+    width: 74%;
+  }
+}
+
+.homepage-gallery {
+  flex: 0 0 300px;
+  width: 300px;
+  min-height: 760px;
+  border-radius: 8px;
+  background: #e9edf1;
+}
+
+@media screen and (max-width: 900px) {
+  .homepage {
+    flex-direction: column;
+    gap: 40px;
+    padding: 32px 20px;
+  }
+
+  .homepage-gallery {
+    flex-basis: auto;
+    width: 100%;
+    min-height: 320px;
+  }
+}
+
+/* ---------- 日记等旧视图 ---------- */
+
 .view-homepage {
   display: flex;
   flex-direction: row;
@@ -51,10 +170,6 @@ $lr-min-width: calc(
 
   align-items: center;
 
-  .editor-center {
-    min-height: 0%;
-  }
-
   h1 {
     width: 980px;
     margin: 0;
@@ -62,12 +177,5 @@ $lr-min-width: calc(
     margin-left: auto;
     margin-bottom: 16px;
     padding-top: 30px;
-    // padding-bottom: 30px;
-  }
-
-  .container {
-    .milkdown {
-      padding: 0;
-    }
   }
 }
