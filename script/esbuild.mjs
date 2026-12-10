@@ -6,19 +6,15 @@ import autoprefixer from "autoprefixer";
 
 let PORT = 3000;
 const APP_DIR = "src/";
-const HTML_DIR = "public/html/";
-const CSS_DIR = "public/css/";
-const STATIC_DIR = "public/static/";
+const HTML_DIR = "public";
 const OUT_DIR = "dist/";
 
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.cpSync(HTML_DIR, OUT_DIR, { recursive: true });
-fs.cpSync(CSS_DIR, `${OUT_DIR}`, { recursive: true });
-fs.cpSync(STATIC_DIR, `${OUT_DIR}/static`, { recursive: true });
 
 var app_list = [];
 fs.readdirSync(APP_DIR).forEach((file) => {
-  if (/^(app).+(.jsx)?(.tsx)?(.js)?(.ts)?(.scss)?(.css)?$/.test(file)) {
+  if (/^(app)+\.(jsx|tsx|js|ts)$/.test(file)) {
     app_list.push(APP_DIR + file);
   }
 });
@@ -35,6 +31,7 @@ let ctx = await esbuild.context({
     ".woff2": "file",
     ".ttf": "file",
     ".woff": "file",
+    ".otf": "file",
   },
   outdir: `${OUT_DIR}`,
   define: {
@@ -45,7 +42,8 @@ let ctx = await esbuild.context({
     sassPlugin({
       filter: /\.module\.scss$/,
       transform: postcssModules({
-        generateScopedName: "[local]"
+        generateScopedName: "[local]",
+        // plugins: [autoprefixer],
       }),
     }),
     sassPlugin({
@@ -53,20 +51,19 @@ let ctx = await esbuild.context({
     }),
   ],
   conditions: ["production"],
-  alias: {
-    'react': 'react',
-  },
 });
 
-let { host, port } = await ctx.serve({
+let { hosts, port } = await ctx.serve({
   servedir: OUT_DIR,
+  port: 0,
 });
+console.log(`[serve] listening at http://localhost:${port}`);
 
 http
   .createServer((req, res) => {
     const options = {
-      hostname: host,
-      port: port,
+      hostname: hosts,
+      port: 0,
       path: req.url,
       method: req.method,
       headers: req.headers,
@@ -75,7 +72,7 @@ http
     let proxyReq = http.request(options, (proxyRes) => {
       if (proxyRes.statusCode != 200) {
         console.log(
-          `request failed with url ${options.path} code: ${proxyRes.statusCode}`
+          `request failed with url ${options.path} code: ${proxyRes.statusCode}`,
         );
 
         options.path = "";
@@ -85,7 +82,7 @@ http
             anotherRes.pipe(res, { end: true });
           } else {
             console.log(
-              `request failed with url ${options.path} code: ${proxyRes.statusCode}`
+              `request failed with url ${options.path} code: ${proxyRes.statusCode}`,
             );
             res.end();
           }
@@ -99,7 +96,6 @@ http
 
     req.pipe(proxyReq, { end: true });
   })
-  .listen(PORT);
+  .listen();
 
 await ctx.watch();
-console.log(`[serve] listening at http://${host}:${PORT}`);
